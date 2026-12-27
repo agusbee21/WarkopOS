@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kasir & Dapur — Warkop Seduh Nusantara</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,SOFT,WONK,wght@9..144,80,1,700;9..144,80,1,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles/output.css" />
+</head>
+<body class="bg-paper paper-grain text-espresso min-h-screen flex flex-col">
+  <!-- Vintage Mahogany Operational Bar -->
+  <header class="sticky top-0 z-30 bg-mahogany text-cream px-5 py-3 border-b-2 border-espresso">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-baseline gap-4 flex-wrap">
+        <h1 class="font-display text-xl font-extrabold tracking-tight leading-none text-cream">
+          Warkop Seduh Nusantara
+        </h1>
+        <div class="flex items-center gap-3 text-xs text-paper/85">
+          <span class="inline-flex items-center gap-1.5 font-semibold">
+            <span id="conn-dot" class="w-2 h-2 rounded-full bg-ochre"></span>
+            <span id="conn-label">Menghubungkan</span>
+          </span>
+          <span id="clock-label" class="tabular-nums font-bold text-cream">--:--</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button
+          id="btn-sound-toggle"
+          type="button"
+          class="px-3 py-1.5 rounded-md border border-paper/25 bg-espresso/30 hover:bg-espresso/55 text-cream text-xs font-bold transition"
+        >
+          Suara: Aktif
+        </button>
+
+        <button
+          id="btn-wakelock-toggle"
+          type="button"
+          class="px-3 py-1.5 rounded-md border border-paper/25 bg-espresso/30 hover:bg-espresso/55 text-cream text-xs font-bold transition"
+        >
+          Layar Tetap Nyala: Off
+        </button>
+
+        <button
+          id="btn-ready-history"
+          type="button"
+          class="px-3 py-1.5 rounded-md border border-paper/25 bg-espresso/30 hover:bg-espresso/55 text-cream text-xs font-bold transition"
+        >
+          Riwayat Siap
+        </button>
+
+        <button
+          id="btn-manage-menu"
+          type="button"
+          class="px-3.5 py-1.5 rounded-md border border-espresso bg-ochre hover:brightness-95 text-espresso text-xs font-extrabold retro-shadow-sm retro-btn-press transition"
+        >
+          Kelola Stok & Harga
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast -->
+  <div
+    id="cashier-toast"
+    class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-lg border border-espresso retro-shadow-sm text-sm font-semibold text-cream bg-espresso"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <!-- SCREEN 5: FULL-BLEED 2-LANE RETRO KITCHEN TICKET RAIL -->
+  <main class="flex-1 grid grid-cols-1 md:grid-cols-2 divide-y-2 md:divide-y-0 md:divide-x-2 divide-espresso/30">
+    <!-- Left Lane: Menunggu Bayar -->
+    <section class="bg-kraft paper-grain flex flex-col min-h-[calc(100vh-58px)]">
+      <div class="px-5 py-3.5 bg-cream border-b border-rule flex items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-lg font-extrabold text-espresso leading-tight">Menunggu Bayar</h2>
+          <p class="text-xs text-sepia mt-0.5">Konfirmasi tunai atau bukti QRIS sebelum dimasak (auto-batal 15 mnt)</p>
+        </div>
+        <span
+          id="count-pending"
+          class="min-w-9 h-9 px-2.5 rounded-md border border-espresso bg-ochre-tint text-espresso font-display text-lg font-extrabold tabular-nums flex items-center justify-center"
+        >
+          0
+        </span>
+      </div>
+      <div id="col-pending" class="p-4 lg:p-5 space-y-4 flex-1">
+        <div class="py-16 text-center text-sm text-sepia">Belum ada antrean menunggu pembayaran.</div>
+      </div>
+    </section>
+
+    <!-- Right Lane: Sedang Dibuat -->
+    <section class="bg-paper paper-grain flex flex-col min-h-[calc(100vh-58px)]">
+      <div class="px-5 py-3.5 bg-cream border-b border-rule flex items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-lg font-extrabold text-mahogany leading-tight">Sedang Dibuat</h2>
+          <p class="text-xs text-sepia mt-0.5">Antrean dapur aktif, tekan selesai saat siap dipanggil</p>
+        </div>
+        <span
+          id="count-preparing"
+          class="min-w-9 h-9 px-2.5 rounded-md border border-espresso bg-mahogany text-cream font-display text-lg font-extrabold tabular-nums flex items-center justify-center"
+        >
+          0
+        </span>
+      </div>
+      <div id="col-preparing" class="p-4 lg:p-5 space-y-4 flex-1">
+        <div class="py-16 text-center text-sm text-sepia">Belum ada pesanan yang sedang diracik.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: PIN 4 DIGIT -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-40 bg-espresso/65 flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-cream rounded-xl border-2 border-espresso retro-shadow p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-lg font-bold text-espresso">Masukkan PIN Kasir</h3>
+        <button id="btn-close-pin" type="button" aria-label="Tutup modal PIN" class="text-sepia text-xl font-bold">&times;</button>
+      </div>
+      <p class="text-xs text-sepia">Masukkan 4 digit PIN untuk mengubah stok dan harga menu.</p>
+
+      <input
+        id="input-pin"
+        type="password"
+        inputmode="numeric"
+        maxlength="4"
+        placeholder="••••"
+        class="w-full text-center tracking-[0.6em] text-2xl font-extrabold py-3 rounded-lg border-2 border-espresso bg-paper focus:border-mahogany tabular-nums"
+      />
+
+      <p id="pin-error" class="hidden text-xs font-semibold text-brick text-center"></p>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" data-pin-key="1" class="py-2.5 rounded-md bg-paper border border-espresso/40 font-bold text-base hover:bg-kraft">1</button>
+        <button type="button" data-pin-key="2" class="py-2.5 rounded-md bg-paper border border-espresso/40 font-bold text-base hover:bg-kraft">2</button>
+        <button type="button" data-pin-key="3" class="py-2.5 rounded-md bg-paper border border-espresso/40 font-bold text-base hover:bg-kraft">3</button>
+        <button type="button" data-pin-key="4" class="py-2.5 rounded-md bg-paper border border-espresso/40 font-bold text-base hover:bg-kraft">4</button>
+        <button type="button" data-pin-key="5" class="py-2.5 rounded-md bg-paper border border-espresso/40 font-bold text-base hover:bg-kraft">5</button>
+        <button type="button" data-pin-key="6" class="py-2.5 rounded-md bg-paper border border-espresso/40 font-bold text-base hover:bg-kraft">6</button>
+        <button type="button" data-pin-key="7" class="py-2.5 rounded-md bg-paper border border-espresso/40 font-bold text-base hover:bg-kraft">7</button>
+        <button type="button" data-pin-key="8" class="py-2.5 rounded-md bg-paper border border-espresso/40 font-bold text-base hover:bg-kraft">8</button>
+        <button type="button" data-pin-key="9" class="py-2.5 rounded-md bg-paper border border-espresso/40 font-bold text-base hover:bg-kraft">9</button>
+        <button type="button" data-pin-key="clear" class="py-2.5 rounded-md bg-brick-tint border border-brick/40 text-brick font-bold text-xs">Hapus</button>
+        <button type="button" data-pin-key="0" class="py-2.5 rounded-md bg-paper border border-espresso/40 font-bold text-base hover:bg-kraft">0</button>
+        <button type="button" id="btn-submit-pin" class="py-2.5 rounded-md border border-espresso bg-mahogany text-cream font-bold text-xs">Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 6: MODAL KELOLA STOK & HARGA -->
+  <div id="menu-manager-modal" class="hidden fixed inset-0 z-40 bg-espresso/65 flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl max-h-[88vh] bg-cream rounded-xl border-2 border-espresso retro-shadow flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-rule bg-paper flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-display text-lg font-bold text-espresso">Kelola Stok & Harga Menu</h3>
+          <p class="text-xs text-sepia">Perubahan stok langsung tersinkron ke layar HP pelanggan.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="btn-lock-pin"
+            type="button"
+            class="px-3 py-1.5 rounded-md border border-espresso/40 bg-cream text-xs font-bold text-sepia hover:text-brick"
+          >
+            Kunci PIN
+          </button>
+          <button
+            id="btn-close-menu-manager"
+            type="button"
+            aria-label="Tutup kelola menu"
+            class="w-8 h-8 rounded-full bg-kraft border border-espresso/40 font-bold"
+          >
+            &times;
+          </button>
+        </div>
+      </div>
+
+      <div id="menu-manager-list" class="flex-1 overflow-y-auto p-5 space-y-6"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: RIWAYAT PESANAN SIAP -->
+  <div id="history-modal" class="hidden fixed inset-0 z-40 bg-espresso/65 flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl max-h-[82vh] bg-cream rounded-xl border-2 border-espresso retro-shadow flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-rule bg-paper flex items-center justify-between">
+        <h3 class="font-display text-lg font-bold text-espresso">Pesanan Siap Diambil</h3>
+        <button id="btn-close-history" type="button" aria-label="Tutup riwayat" class="w-8 h-8 rounded-full bg-kraft border border-espresso/40 font-bold">&times;</button>
+      </div>
+      <div id="history-list" class="flex-1 overflow-y-auto divide-y divide-rule px-5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: LIGHTBOX BUKTI QRIS -->
+  <div id="proof-modal" class="hidden fixed inset-0 z-50 bg-espresso/80 flex items-center justify-center p-4">
+    <div class="max-w-lg w-full bg-cream rounded-xl border-2 border-espresso retro-shadow overflow-hidden">
+      <div class="px-4 py-3 border-b border-rule bg-paper flex items-center justify-between">
+        <span id="proof-modal-title" class="text-sm font-bold text-espresso">Bukti Transfer QRIS</span>
+        <button id="btn-close-proof" type="button" aria-label="Tutup pratinjau bukti" class="font-bold text-lg">&times;</button>
+      </div>
+      <div class="p-4 bg-kraft flex justify-center">
+        <img id="proof-modal-img" alt="Bukti transfer QRIS" class="max-h-[70vh] object-contain rounded-md border border-espresso/40" />
+      </div>
+    </div>
+  </div>
+
+  <audio id="chime-audio" src="/assets/chime.wav" preload="auto"></audio>
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/cashier.js"></script>
+</body>
+</html>

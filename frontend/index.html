@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Warkop Seduh Nusantara — Menu & Antrean</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,SOFT,WONK,wght@9..144,80,1,700;9..144,80,1,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles/output.css" />
+</head>
+<body class="bg-paper paper-grain text-espresso min-h-screen">
+  <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col bg-paper paper-grain relative sm:border-x sm:border-espresso/25">
+    <!-- Vintage Mahogany Signboard Masthead -->
+    <header class="sticky top-0 z-30">
+      <div class="bg-mahogany text-cream p-3 border-b-2 border-espresso">
+        <div class="border border-ochre/65 px-3.5 py-3 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h1 id="store-name" class="font-display text-2xl font-extrabold tracking-tight leading-none truncate text-cream">
+              Warkop Seduh Nusantara
+            </h1>
+            <p id="mode-subtitle" class="text-xs text-paper/80 mt-1.5 leading-snug">
+              Pesan dari meja, bayar di awal
+            </p>
+          </div>
+          <div class="flex flex-col items-end gap-1.5 shrink-0">
+            <span
+              id="context-badge"
+              class="px-2.5 py-1 rounded-sm bg-cream text-espresso border border-espresso text-xs font-extrabold tracking-tight"
+            >
+              Memuat...
+            </span>
+            <button
+              id="btn-active-order"
+              type="button"
+              class="hidden px-2 py-0.5 rounded-sm bg-ochre text-espresso border border-espresso text-[11px] font-extrabold tabular-nums"
+            >
+              Antrean #A01
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Underlined Sticky Category Bar -->
+      <nav
+        id="category-tabs"
+        aria-label="Kategori menu"
+        class="bg-cream/95 backdrop-blur border-b border-rule flex gap-5 overflow-x-auto no-scrollbar px-4"
+      ></nav>
+    </header>
+
+    <!-- Toast Notification -->
+    <div
+      id="toast"
+      class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm px-4 py-3 rounded-lg border border-espresso retro-shadow-sm text-sm font-semibold text-cream bg-espresso"
+      role="status"
+      aria-live="polite"
+    ></div>
+
+    <!-- Main Views -->
+    <main class="flex-1 px-4 pt-5 pb-28">
+      <!-- SCREEN 1: VINTAGE RULED MENU LEDGER -->
+      <section id="screen-menu">
+        <div id="menu-container" class="space-y-8">
+          <div class="py-16 text-center text-sm text-sepia">Menyiapkan daftar menu warkop...</div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: CHECKOUT -->
+      <section id="screen-checkout" class="hidden space-y-6">
+        <div class="flex items-center justify-between pb-3 border-b-2 border-espresso">
+          <button
+            id="btn-back-to-menu"
+            type="button"
+            class="inline-flex items-center gap-1.5 text-sm font-bold text-mahogany hover:underline"
+          >
+            &larr; Ubah Menu
+          </button>
+          <h2 class="font-display text-lg font-bold text-espresso">Ringkasan Pesanan</h2>
+        </div>
+
+        <div id="checkout-items" class="divide-y divide-rule border-b border-rule"></div>
+
+        <div class="flex items-baseline justify-between py-1">
+          <span class="text-sm font-semibold text-sepia">Total pembayaran</span>
+          <span id="checkout-total" class="font-display text-2xl font-extrabold text-mahogany tabular-nums">Rp 0</span>
+        </div>
+
+        <!-- Dine-in Form (when ?meja is present) -->
+        <div id="checkout-dinein-panel" class="space-y-5">
+          <div class="space-y-2 pt-3 border-t border-rule">
+            <label for="input-wa" class="block text-sm font-bold text-espresso">
+              Nomor WhatsApp untuk kartu stempel
+            </label>
+            <p class="text-xs text-sepia leading-relaxed">
+              Opsional. Setiap pesanan yang lunas otomatis menambah 1 cap ke nomor ini.
+            </p>
+            <input
+              id="input-wa"
+              type="tel"
+              inputmode="numeric"
+              placeholder="081234567890"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-espresso/40 bg-cream text-sm tabular-nums focus:border-mahogany"
+            />
+          </div>
+
+          <div class="space-y-3 pt-3 border-t border-rule">
+            <p class="text-sm font-bold text-espresso">Pilih cara bayar di awal</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="cursor-pointer">
+                <input type="radio" name="payment_method" value="cashier" checked class="peer sr-only" />
+                <div class="p-3.5 rounded-lg border border-rule bg-cream peer-checked:border-espresso peer-checked:bg-ochre-tint peer-checked:retro-shadow-sm transition">
+                  <div class="text-sm font-bold text-espresso">Bayar di Kasir</div>
+                  <div class="text-xs text-sepia mt-0.5">Tunai atau scan di meja kasir</div>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="payment_method" value="qris" class="peer sr-only" />
+                <div class="p-3.5 rounded-lg border border-rule bg-cream peer-checked:border-espresso peer-checked:bg-ochre-tint peer-checked:retro-shadow-sm transition">
+                  <div class="text-sm font-bold text-espresso">Upload QRIS</div>
+                  <div class="text-xs text-sepia mt-0.5">Unggah bukti transfer</div>
+                </div>
+              </label>
+            </div>
+
+            <!-- QRIS Upload Box -->
+            <div id="qris-upload-box" class="hidden p-3.5 rounded-lg bg-kraft border border-rule space-y-3">
+              <p class="text-xs text-espresso leading-relaxed">
+                Transfer sesuai total ke QRIS <strong>Warkop Seduh Nusantara</strong>, lalu pilih screenshot bukti bayarnya. Gambar otomatis dikompres sebelum dikirim.
+              </p>
+              <label class="block">
+                <span class="sr-only">Pilih bukti transfer QRIS</span>
+                <input
+                  id="input-qris-file"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  class="block w-full text-xs text-sepia file:mr-3 file:py-2 file:px-3.5 file:rounded-md file:border file:border-espresso file:text-xs file:font-bold file:bg-mahogany file:text-cream hover:file:bg-mahogany-dark cursor-pointer"
+                />
+              </label>
+              <div id="qris-preview-wrap" class="hidden space-y-2">
+                <img id="qris-preview-img" alt="Pratinjau bukti QRIS" class="w-full max-h-52 object-contain rounded-md border border-rule bg-cream" />
+                <p id="qris-compress-info" class="text-xs text-mahogany font-semibold"></p>
+              </div>
+            </div>
+          </div>
+
+          <button
+            id="btn-submit-order"
+            type="button"
+            class="w-full flex items-center justify-between py-3.5 px-4 rounded-lg border-2 border-espresso bg-mahogany hover:bg-mahogany-dark text-cream font-bold text-sm retro-shadow retro-btn-press transition disabled:opacity-50"
+          >
+            <span>Buat Pesanan Sekarang</span>
+            <span id="btn-submit-total" class="tabular-nums font-extrabold">Rp 0</span>
+          </button>
+        </div>
+
+        <!-- Delivery via WhatsApp Form (when NO ?meja param) -->
+        <div id="checkout-wa-panel" class="hidden space-y-4 pt-3 border-t border-rule">
+          <div>
+            <h3 class="text-sm font-bold text-espresso">Pesan antar langsung ke WhatsApp</h3>
+            <p class="text-xs text-sepia mt-0.5 leading-relaxed">
+              Tanpa potongan aplikasi. Rincian pesanan langsung terbuka rapi di WhatsApp warkop.
+            </p>
+          </div>
+          <div class="space-y-3">
+            <div class="space-y-1">
+              <label for="input-wa-name" class="block text-xs font-semibold text-espresso">Nama pemesan</label>
+              <input
+                id="input-wa-name"
+                type="text"
+                placeholder="Nama Anda"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-espresso/40 bg-cream text-sm focus:border-mahogany"
+              />
+            </div>
+            <div class="space-y-1">
+              <label for="input-wa-address" class="block text-xs font-semibold text-espresso">Alamat dan patokan antar</label>
+              <textarea
+                id="input-wa-address"
+                rows="2"
+                placeholder="Jl. Merdeka No. 12, depan gerbang hijau"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-espresso/40 bg-cream text-sm focus:border-mahogany"
+              ></textarea>
+            </div>
+          </div>
+
+          <button
+            id="btn-send-wa"
+            type="button"
+            class="w-full py-3.5 px-4 rounded-lg border-2 border-espresso bg-mahogany hover:bg-mahogany-dark text-cream font-bold text-sm retro-shadow retro-btn-press transition"
+          >
+            Kirim Pesanan via WhatsApp
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: VINTAGE PAPER TICKET & RUBBER-STAMP CARD -->
+      <section id="screen-status" class="hidden space-y-6">
+        <!-- Physical Vintage Order Ticket -->
+        <div class="bg-cream border-2 border-espresso rounded-lg retro-shadow overflow-hidden">
+          <div class="px-5 pt-5 pb-4 flex items-end justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold text-sepia">Nomor antrean</p>
+              <div id="status-order-code" class="font-display text-5xl font-extrabold tracking-tight text-mahogany tabular-nums leading-none mt-1">
+                #A01
+              </div>
+            </div>
+            <div class="text-right space-y-1">
+              <div id="status-table-pill" class="inline-block px-2.5 py-1 rounded-sm bg-mahogany text-cream text-xs font-bold">
+                Meja 04
+              </div>
+              <div id="status-payment-pill" class="block text-xs font-medium text-sepia">
+                Bayar di Kasir
+              </div>
+            </div>
+          </div>
+
+          <!-- Cancelled Notice -->
+          <div id="status-cancelled-box" class="hidden ticket-tear px-5 py-4 bg-brick-tint text-brick space-y-1">
+            <p class="text-sm font-bold">Pesanan dibatalkan</p>
+            <p class="text-xs leading-relaxed">
+              Pesanan ini dibatalkan oleh kasir atau melewati batas pembayaran 15 menit. Buat pesanan baru jika masih ingin memesan.
+            </p>
+          </div>
+
+          <!-- Connected 3-Stage Progress Rail -->
+          <div id="status-progress-card" class="ticket-tear px-5 py-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-espresso">Perkembangan pesanan</span>
+              <span id="status-live-dot" class="inline-flex items-center gap-1.5 text-xs font-semibold text-mahogany">
+                <span class="w-2 h-2 rounded-full bg-ochre"></span>
+                Terhubung langsung
+              </span>
+            </div>
+
+            <ol class="grid grid-cols-3 gap-2">
+              <li id="step-1" class="p-2.5 rounded-md border border-rule text-left">
+                <span class="text-[11px] font-extrabold tabular-nums">1</span>
+                <div class="text-xs font-bold leading-tight mt-0.5">Menunggu Bayar</div>
+              </li>
+              <li id="step-2" class="p-2.5 rounded-md border border-rule text-left">
+                <span class="text-[11px] font-extrabold tabular-nums">2</span>
+                <div class="text-xs font-bold leading-tight mt-0.5">Sedang Dibuat</div>
+              </li>
+              <li id="step-3" class="p-2.5 rounded-md border border-rule text-left">
+                <span class="text-[11px] font-extrabold tabular-nums">3</span>
+                <div class="text-xs font-bold leading-tight mt-0.5">Siap Diambil</div>
+              </li>
+            </ol>
+
+            <p id="status-instruction" class="text-xs text-espresso leading-relaxed bg-paper px-3.5 py-2.5 rounded-md border border-rule"></p>
+          </div>
+
+          <!-- Receipt Line Items -->
+          <div class="ticket-tear px-5 py-4 space-y-3 bg-paper/65">
+            <div id="status-items-list" class="space-y-2.5 text-sm"></div>
+            <div class="pt-3 border-t border-rule flex items-baseline justify-between">
+              <span class="text-xs font-bold text-sepia">Total</span>
+              <span id="status-total-price" class="font-display text-lg font-extrabold text-espresso tabular-nums">Rp 0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tactile Kraft 10-Stamp Loyalty Card -->
+        <div id="stamp-card" class="hidden bg-kraft border-2 border-espresso rounded-lg p-1.5 retro-shadow-sm">
+          <div class="border border-espresso/30 rounded p-4 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-display text-base font-bold text-espresso leading-tight">Kartu Stempel Warkop</h3>
+                <p id="stamp-wa-label" class="text-xs text-sepia tabular-nums mt-0.5"></p>
+              </div>
+              <span id="stamp-count-badge" class="px-2.5 py-1 rounded-sm bg-cream border border-espresso text-mahogany text-xs font-extrabold tabular-nums">
+                0 / 10
+              </span>
+            </div>
+            <div id="stamp-grid" class="grid grid-cols-5 gap-2.5"></div>
+            <p id="stamp-footer-text" class="text-xs text-sepia leading-relaxed">
+              Stempel bertambah otomatis setelah kasir mengonfirmasi pembayaran.
+            </p>
+          </div>
+        </div>
+
+        <button
+          id="btn-new-order"
+          type="button"
+          class="w-full py-3 px-4 rounded-lg border-2 border-espresso bg-cream text-espresso font-bold text-sm hover:bg-ochre-tint transition"
+        >
+          Pesan Menu Lain
+        </button>
+      </section>
+    </main>
+
+    <!-- Sticky Bottom Cart Bar -->
+    <div
+      id="sticky-cart-bar"
+      class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 px-4 py-3 bg-paper/95 backdrop-blur border-t-2 border-espresso"
+    >
+      <button
+        id="btn-open-checkout"
+        type="button"
+        class="w-full flex items-center justify-between px-4 py-3.5 rounded-lg border-2 border-espresso bg-mahogany hover:bg-mahogany-dark text-cream font-bold retro-shadow retro-btn-press transition"
+      >
+        <span class="flex items-center gap-2.5">
+          <span id="cart-count-pill" class="px-2 py-0.5 rounded-sm bg-ochre text-espresso text-xs font-extrabold tabular-nums">0</span>
+          <span class="text-sm">Lihat Keranjang</span>
+        </span>
+        <span id="cart-total-label" class="text-sm font-extrabold tabular-nums">Rp 0</span>
+      </button>
+    </div>
+
+    <!-- SCREEN 2: MODIFIER BOTTOM SHEET -->
+    <div id="modifier-modal" class="hidden fixed inset-0 z-40 bg-espresso/65 flex items-end justify-center">
+      <div class="w-full max-w-md bg-cream border-t-2 border-x-2 border-espresso rounded-t-2xl max-h-[88vh] flex flex-col animate-sheet-up overflow-hidden">
+        <div class="px-5 pt-4 pb-3.5 border-b border-rule bg-paper flex items-start justify-between gap-3">
+          <div>
+            <h3 id="modal-menu-name" class="font-display text-xl font-bold text-espresso leading-tight"></h3>
+            <p id="modal-menu-desc" class="text-xs text-sepia mt-1 leading-relaxed"></p>
+            <p id="modal-menu-base-price" class="text-sm font-extrabold text-mahogany mt-1.5 tabular-nums"></p>
+          </div>
+          <button
+            id="btn-close-modal"
+            type="button"
+            aria-label="Tutup pilihan menu"
+            class="w-8 h-8 rounded-full bg-kraft border border-espresso/40 text-espresso font-bold flex items-center justify-center shrink-0"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div id="modal-modifiers-body" class="flex-1 overflow-y-auto px-5 py-4 space-y-5"></div>
+
+        <div class="px-5 py-4 border-t border-rule bg-paper space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-espresso">Jumlah porsi</span>
+            <div class="flex items-center gap-3">
+              <button
+                id="btn-modal-qty-minus"
+                type="button"
+                aria-label="Kurangi jumlah"
+                class="w-9 h-9 rounded-lg border border-espresso/50 bg-cream font-bold text-lg flex items-center justify-center"
+              >
+                &minus;
+              </button>
+              <span id="modal-qty-value" class="w-6 text-center font-extrabold tabular-nums">1</span>
+              <button
+                id="btn-modal-qty-plus"
+                type="button"
+                aria-label="Tambah jumlah"
+                class="w-9 h-9 rounded-lg border border-espresso bg-ochre-tint text-espresso font-bold text-lg flex items-center justify-center"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <button
+            id="btn-modal-add-cart"
+            type="button"
+            class="w-full flex items-center justify-between py-3.5 px-4 rounded-lg border-2 border-espresso bg-mahogany hover:bg-mahogany-dark text-cream font-bold text-sm retro-shadow retro-btn-press transition"
+          >
+            <span>Tambah ke Keranjang</span>
+            <span id="modal-add-price" class="font-extrabold tabular-nums">Rp 0</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/customer.js"></script>
+</body>
+</html>
